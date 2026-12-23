@@ -46,6 +46,12 @@ initial
   })
   .catch(showError);
 
+function updateMarkdownOptions() {
+    input("markdown-gutter").disabled = input("plain-text").checked;
+    input("preview").disabled = input("plain-text").checked;
+}
+input("plain-text").addEventListener("change", updateMarkdownOptions);
+
 function fillSettings(settings: Settings) {
     baseSettings = settings;
     theme.value = settings.theme;
@@ -57,6 +63,8 @@ function fillSettings(settings: Settings) {
     updateTypingVolume();
     input("line-numbers").checked = settings.lineNumbers;
     input("markdown-gutter").checked = settings.markdownGutter;
+    input("plain-text").checked = settings.plainText;
+    updateMarkdownOptions();
     input("preview").checked = settings.preview;
     input("spellcheck").checked = settings.spellcheck;
     folder.value = settings.defaultFolder;
@@ -171,6 +179,7 @@ form.onsubmit = async (event) => {
         exitMode: exit.value === "restore" ? "restore" : "ask",
         typingSound: typingSound.checked,
         typingVolume: typingVolume.valueAsNumber,
+        plainText: input("plain-text").checked,
         preview: input("preview").checked,
         spellcheck: input("spellcheck").checked,
         lineNumbers: input("line-numbers").checked,

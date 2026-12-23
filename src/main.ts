@@ -193,7 +193,12 @@ async function css() {
       if (error.code !== "EEXIST") throw error;
     },
   );
-  return readFile(cssPath, "utf8");
+  const source = await readFile(cssPath, "utf8");
+  // Show the annotated template only for an untouched 0.2.20 stylesheet.
+  const hash = createHash("sha256").update(source.replace(/\r\n/g, "\n")).digest("hex");
+  return hash === "f981dec82a4679d28dc16ec1436e1476a1261189ae27b1cec1f7ea36074e84a3"
+    ? readFile(defaultCssPath, "utf8")
+    : source;
 }
 
 function command(id: Command) {
@@ -249,7 +254,7 @@ function installMenu() {
       {
         label: "보기(&V)",
         submenu: [
-          item("마크다운 미리보기 전환", "Ctrl+Shift+M", "preview"),
+          { ...item("마크다운 미리보기 전환", "Ctrl+Shift+M", "preview"), id: "preview" },
           {
               label: "테마 변경",
               submenu: [
@@ -331,7 +336,7 @@ async function showPreferences(
     ...preferencesBounds(win.getBounds()),
     minWidth: 510,
     minHeight: 380,
-    icon: join(__dirname, "Icon_320x320.png"),
+    icon: join(__dirname, "icon.png"),
     title: "환경 설정 — Textify",
     backgroundColor: windowBackground(),
     webPreferences: {
@@ -364,6 +369,8 @@ async function persistSettings(settings: Settings) {
         JSON.stringify({ settings, session: savedSession, windowPlacement: currentWindowPlacement() }),
     );
     nativeTheme.themeSource = settings.theme;
+    const preview = Menu.getApplicationMenu()?.getMenuItemById("preview");
+    if (preview) preview.enabled = !settings.plainText;
     const themeItem = Menu.getApplicationMenu()?.getMenuItemById(`theme:${settings.theme}`);
     if (themeItem) themeItem.checked = true;
 }
@@ -379,7 +386,7 @@ async function launch() {
   const placement: WindowPlacement | undefined = state.windowPlacement;
 
   win = new BrowserWindow({
-    icon: join(__dirname, "Icon_320x320.png"),
+    icon: join(__dirname, "icon.png"),
     titleBarStyle: "hidden",
     titleBarOverlay: windowControls(),
     width: 980,
@@ -396,6 +403,7 @@ async function launch() {
   });
   if (placement?.maximized === true) win.maximize();
   installMenu();
+  Menu.getApplicationMenu()!.getMenuItemById("preview")!.enabled = !settings.plainText;
   win.setMenuBarVisibility(false);
   const updates = configureUpdates(win);
   ipcMain.handle("textify:check-update", () => updates.checkVersion());
@@ -441,31 +449,19 @@ async function launch() {
   });
   ipcMain.handle("textify:start", async () => {
     const session: Session | undefined = state.session;
-    savedSession = session ?? null;
-    for (const tab of session?.tabs ?? []) {
-      if (
-        !tab.file ||
+    // Older workspaces also included clean tabs.
+    const pending = session?.tabs.filter(tab =>
         tab.text !== tab.savedText ||
-        (tab.newline ?? tab.file.newline) !== tab.file.newline
-      ) continue;
-      try {
-        const disk = await readDocument(tab.file.path);
-        tab.file = disk.file;
-        tab.newline = disk.file.newline;
-        tab.text = tab.savedText = disk.text;
-        tab.anchor = Math.min(tab.anchor, disk.text.length);
-        tab.head = Math.min(tab.head, disk.text.length);
-      } catch {
-        // Keep the snapshot as an unsaved draft if its source is unavailable.
-        tab.newline = tab.file?.newline ?? "\n";
-        tab.file = null;
-        tab.savedText = "";
-      }
-    }
+        (tab.newline ?? tab.file?.newline ?? "\n") !== (tab.file?.newline ?? "\n")
+    ) ?? [];
+    savedSession = pending.length ? {
+        tabs: pending,
+        active: pending.find(tab => tab.id === session?.active)?.id ?? pending[0].id,
+    } : null;
     ready = true;
     updates.start();
     void deliverFiles();
-    return { settings, session: state.session, css: await css() };
+    return { settings, session: savedSession, css: await css() };
   });
   ipcMain.handle("textify:menu", (event, bottom: number) => {
     if (event.sender !== win.webContents || !Number.isFinite(bottom)) return;

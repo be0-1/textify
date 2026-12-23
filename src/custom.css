@@ -1,19 +1,34 @@
 /* Textify 사용자 CSS · 문서 편집 영역의 모양과 레이아웃 */
 :scope {
+  /* 본문과 줄 번호 영역의 배경색 */
   --paper: #202327;
+  /* 본문과 찾기 입력란의 글자색 */
   --text: #e2e5ea;
+  /* 코드 블록과 찾기 패널의 배경색 */
   --chrome: #191b1f;
+  /* 줄 번호와 인용문, 구분선 색상 */
   --muted: #a6adb9;
+  /* 왼쪽 영역의 경계선과 찾기 버튼 배경색 */
   --line: #343941;
+  /* 커서와 목록 기호, 인용선의 강조색 */
   --accent: #70d8bc;
+  /* 스크롤바 손잡이 색상 */
   --scroll-thumb: #505761;
+  /* 체크박스 등 입력 요소의 테두리색 */
   --control-border: #4c535d;
+  /* 커서가 있는 줄의 배경색과 투명도 */
   --current-line: #ffffff07;
+  /* 링크 주소 색상 */
   --syntax-url: #a2c7ff;
+  /* 인라인 코드 글자색 */
   --syntax-code: #e8bd92;
+  /* 본문 글꼴 · 설정에서 선택한 글꼴을 우선 사용 */
   --editor-font: var(--selected-editor-font, "Malgun Gothic", sans-serif);
+  /* 본문 기본 크기 · 아래 글자 크기의 기준값 */
   --size: 16px;
+  /* 실제 본문 글자 크기 */
   --editor-font-size: var(--size);
+  /* 본문 글자 굵기 · 400 보통, 700 굵게 */
   --editor-font-weight: 400;
   /* 합자 · normal / none / common-ligatures */
   --editor-font-ligatures: normal;
@@ -27,59 +42,81 @@
   --editor-symbol-align: -0.12em;
   /* 체크박스의 추가 세로 이동 */
   --editor-checkbox-offset: 0px;
+  /* 본문 줄 높이 · 글자 크기의 배수 */
   --leading: 1.85;
+  /* 탭 아래에서 첫 줄까지의 위쪽 여백 */
   --padding: 30px;
+  /* 줄 번호와 마크다운 표시를 제외한 본문 왼쪽 여백 */
   --editor-text-padding-left: 14px;
 }
 
 /* 라이트 테마의 편집 영역 색상 */
 @media (prefers-color-scheme: light) {
   :scope {
+    /* 본문과 줄 번호 영역의 배경색 */
     --paper: #fbfcfe;
+    /* 본문과 찾기 입력란의 글자색 */
     --text: #202630;
+    /* 코드 블록과 찾기 패널의 배경색 */
     --chrome: #f1f3f7;
+    /* 줄 번호와 인용문, 구분선 색상 */
     --muted: #4f5c6c;
+    /* 왼쪽 영역의 경계선과 찾기 버튼 배경색 */
     --line: #d9dfe7;
+    /* 커서와 목록 기호, 인용선의 강조색 */
     --accent: #006c58;
+    /* 스크롤바 손잡이 색상 */
     --scroll-thumb: #adb7c3;
+    /* 체크박스 등 입력 요소의 테두리색 */
     --control-border: #a3aebb;
+    /* 커서가 있는 줄의 배경색과 투명도 */
     --current-line: #182a4109;
+    /* 링크 주소 색상 */
     --syntax-url: #174ca7;
+    /* 인라인 코드 글자색 */
     --syntax-code: #865323;
   }
 }
 
 /* 본문 글꼴, 여백, 커서와 현재 줄 */
+/* 편집기 전체의 기준 글자 크기 */
 #editor .cm-editor {
   font-size: var(--editor-font-size, var(--size));
 }
+/* 스크롤 영역의 글꼴과 줄 높이 */
 #editor .cm-scroller {
   font-family: var(--editor-font, var(--font));
   line-height: var(--leading);
 }
+/* 본문 위·좌우·아래 여백과 입력 커서 색상 · 40vh는 창 높이의 40% */
 #editor .cm-content {
   padding: var(--padding) 0 40vh;
   caret-color: var(--accent);
 }
+/* 각 줄의 좌우 여백 · 두 번째 속성은 왼쪽만 조정 */
 #editor .cm-line {
   padding: 0 14px;
   padding-inline-start: var(--editor-text-padding-left, 14px);
 }
+/* 현재 줄과 해당 줄 번호의 배경 */
 #editor .cm-activeLine,
 #editor .cm-activeLineGutter {
   background: var(--current-line);
 }
 
 /* 줄 번호와 마크다운 요소 표시 */
+/* 왼쪽 표시 영역의 배경, 글자색, 오른쪽 경계선 */
 #editor .cm-gutters {
   background: var(--paper);
   color: var(--muted);
   border-right: 1px solid var(--line);
 }
+/* 줄 번호 영역의 최소 너비와 좌우 여백 */
 #editor .cm-lineNumbers .cm-gutterElement {
   min-width: 38px;
   padding: 0 6px;
 }
+/* 마크다운 기호 영역의 너비, 정렬, 색상 */
 #editor .syntax .cm-gutterElement {
   width: 38px;
   text-align: center;
@@ -87,77 +124,97 @@
 }
 
 /* 마크다운 제목과 본문 서식 */
+/* 1단계 제목의 크기와 굵기 */
 #editor .cm-line.md-h1 {
   font-size: 2em;
   font-weight: 700;
 }
+/* 2단계 제목의 크기와 굵기 */
 #editor .cm-line.md-h2 {
   font-size: 1.65em;
   font-weight: 700;
 }
+/* 3단계 제목의 크기와 굵기 */
 #editor .cm-line.md-h3 {
   font-size: 1.38em;
   font-weight: 700;
 }
+/* 4단계 제목의 크기와 굵기 */
 #editor .cm-line.md-h4 {
   font-size: 1.2em;
   font-weight: 700;
 }
+/* 굵은 글씨의 굵기 */
 #editor .tok-strong {
   font-weight: 700;
 }
+/* 기울임꼴 표시 */
 #editor .tok-emphasis {
   font-style: italic;
 }
+/* 링크에 표시되는 글자의 밑줄 */
 #editor .tok-link {
   text-decoration: underline;
 }
+/* 링크 주소의 글자색 */
 #editor .tok-url {
   color: var(--syntax-url);
 }
+/* 고정폭 코드의 글자색 */
 #editor .tok-monospace {
   color: var(--syntax-code);
 }
+/* 취소선 표시 */
 #editor .tok-strikethrough {
   text-decoration: line-through;
 }
 
 /* 인용, 코드 블록, 구분선, 말머리, 체크박스 */
+/* 인용문 왼쪽 선과 글자색 */
 #editor .cm-line.md-quote {
   border-left: 3px solid var(--accent);
   color: var(--muted);
 }
+/* 코드 블록 배경과 글꼴 */
 #editor .cm-line.md-code {
   background: var(--chrome);
   font-family: Consolas, monospace;
 }
+/* 가로 구분선의 위치, 두께와 색상 */
 #editor .cm-line.md-rule::after {
   inset: 50% 14px auto;
   border-top: 1px solid var(--muted);
 }
+/* 목록 기호와 번호의 색상 */
 #editor .md-list-mark {
   color: var(--accent);
 }
+/* 할 일 체크박스와 뒤쪽 글자 사이의 간격 */
 #editor .md-task-checkbox {
   margin: 0 0.2em 0 0;
 }
 
 /* 찾기 패널과 스크롤바 */
+/* 찾기 패널 글자색과 배경 */
 #editor .cm-panels {
   color: var(--text);
   background: var(--chrome);
 }
+/* 찾기 버튼 배경과 글자색 */
 #editor .cm-search button {
   background: var(--line);
   color: var(--text);
 }
+/* 검색어와 바꿀 내용 입력란의 배경과 글자색 */
 #editor .cm-search input {
   background: var(--paper);
   color: var(--text);
 }
+/* 검색 결과 강조 배경색 */
 #editor .cm-searchMatch {
   background: #ebaf493d;
 }
+/* 편집 영역 스크롤바 두께와 손잡이·트랙 색상 */
 * {
   scrollbar-width: thin;
   scrollbar-color: var(--scroll-thumb) transparent;

@@ -1,6 +1,6 @@
 {
   "name": "textify",
-  "version": "0.2.20",
+  "version": "0.2.21",
   "private": true,
   "productName": "Textify",
   "description": "Windows용 마크다운 텍스트 에디터",
@@ -39,7 +39,7 @@
     ],
     "win": {
       "signExecutable": false,
-      "icon": "Icon_320x320.png"
+      "icon": "windows/textify.ico"
     },
     "nsis": {
       "oneClick": false,
@@ -50,8 +50,8 @@
       ],
       "createDesktopShortcut": false,
       "include": "windows/installer.nsh",
-      "installerIcon": "windows/setup.ico",
-      "uninstallerIcon": "windows/setup.ico"
+      "installerIcon": "windows/textify.ico",
+      "uninstallerIcon": "windows/textify.ico"
     },
     "extraResources": [
       {

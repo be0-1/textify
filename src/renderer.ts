@@ -126,9 +126,14 @@ const preferenceExtensions = () => [
     spellcheck: String(settings.spellcheck),
     "aria-label": "텍스트 편집기",
   }),
-  settings.markdownGutter ? syntax : [],
+  settings.plainText ? [] : [
+    markdown({ extensions: [...GFM, { remove: ["IndentedCode"] }] }),
+    syntaxHighlighting(classHighlighter),
+    Prec.highest(keymap.of([{ key: "Enter", run: exitEmptyQuote }])),
+    settings.markdownGutter ? syntax : [],
+    settings.preview ? inlineMarkdown : [],
+  ],
   settings.lineNumbers ? [lineNumbers(), highlightActiveLineGutter()] : [],
-  settings.preview ? inlineMarkdown : [],
   EditorState.tabSize.of(settings.indentWidth),
   indentUnit.of(
     settings.indent === "tab" ? "\t" : " ".repeat(settings.indentWidth),
@@ -156,11 +161,8 @@ const extensions = [
   scrollMarkers,
   EditorState.allowMultipleSelections.of(true),
   editorImages,
-  Prec.highest(keymap.of([{ key: "Enter", run: exitEmptyQuote }])),
   history(),
   highlightActiveLine(),
-  markdown({ extensions: [...GFM, { remove: ["IndentedCode"] }] }),
-  syntaxHighlighting(classHighlighter),
   EditorView.lineWrapping,
   EditorState.phrases.of({
     Find: "찾기",
@@ -300,8 +302,10 @@ const encodingLabels = {
   cp949: "CP949",
 };
 function updateControls() {
-  element("toggle").setAttribute("aria-pressed", String(settings.preview));
-  element("toggle").textContent = settings.preview
+  const toggle = element("toggle") as HTMLButtonElement;
+  toggle.disabled = settings.plainText;
+  toggle.setAttribute("aria-pressed", String(!settings.plainText && settings.preview));
+  toggle.textContent = settings.plainText ? "메모장 모드" : settings.preview
     ? "렌더링: 미리보기"
     : "렌더링: 원문";
   element("indent-button").textContent =
@@ -437,11 +441,13 @@ async function closeTab(tab: Tab) {
   if (tab === active) activate(tabs[index] ?? tabs.at(-1) ?? makeTab());
   else drawTabs();
 }
-function snapshot(): Session {
+function snapshot(): Session | null {
   captureScroll();
+  const pending = tabs.filter(dirty);
+  if (!pending.length) return null;
   return {
-    active: active.id,
-    tabs: tabs.map((tab) => ({
+    active: pending.includes(active) ? active.id : pending[0].id,
+    tabs: pending.map((tab) => ({
       id: tab.id,
       file: tab.file,
       newline: tab.newline,
@@ -500,6 +506,7 @@ async function run(id: Command) {
       openSearchPanel(view);
       break;
     case "preview":
+      if (settings.plainText) break;
       applySettings({ ...settings, preview: !settings.preview });
       view.focus();
       break;

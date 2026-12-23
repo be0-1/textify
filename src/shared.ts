@@ -21,6 +21,7 @@ export interface Settings {
   typingSound: boolean;
   typingVolume: number;
   spellcheck: boolean;
+  plainText: boolean;
   preview: boolean;
   excludeWhitespace: boolean;
   lineNumbers: boolean;
@@ -38,6 +39,7 @@ export const defaultSettings: Settings = {
   typingSound: false,
   typingVolume: 120,
   spellcheck: false,
+  plainText: false,
   preview: false,
   excludeWhitespace: false,
   lineNumbers: true,

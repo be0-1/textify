@@ -30,7 +30,7 @@ const [desktop, renderer] = await Promise.all([
     minify: true,
     metafile: true,
   }),
-  copyFile("Icon_320x320.png", "dist/Icon_320x320.png"),
+  copyFile("icon/Textify_Icon_02_320x320_round.png", "dist/icon.png"),
   ...["index.html", "settings.html", "style.css", "custom.css"].map((file) =>
     copyFile("src/" + file, "dist/" + file),
   ),
