@@ -1,6 +1,6 @@
 {
   "name": "textify",
-  "version": "0.2.21",
+  "version": "0.2.22",
   "private": true,
   "productName": "Textify",
   "description": "Windows용 마크다운 텍스트 에디터",

@@ -59,6 +59,7 @@ interface Tab extends Omit<
   TabSnapshot,
   "text" | "savedText" | "anchor" | "head"
 > {
+  scrollSnapshot?: ReturnType<EditorView["scrollSnapshot"]>;
   state: EditorState;
   newline: Newline;
   saved: Text;
@@ -186,6 +187,8 @@ const extensions = [
   EditorView.updateListener.of((update) => {
     active.state = update.state;
     if (update.docChanged) {
+      cancelAnimationFrame(restoreFrame);
+      restoreFrame = 0;
       update.changes.iterChanges((from, to, _a, _b, inserted) => {
         const added = characters(inserted.toString());
         const removed = characters(update.startState.sliceDoc(from, to));
@@ -361,7 +364,11 @@ function drawTabs() {
   });
   updateTitle();
 }
+let restoreFrame = 0;
 function captureScroll() {
+  // A second tab switch can arrive before CodeMirror measures the new viewport.
+  if (restoreFrame) return;
+  active.scrollSnapshot = view.scrollSnapshot();
   active.scrollTop = view.scrollDOM.scrollTop;
   active.scrollLeft = view.scrollDOM.scrollLeft;
 }
@@ -374,7 +381,12 @@ function activate(tab: Tab) {
     bindTypingSounds(view, () => settings.typingSound ? settings.typingVolume : 0);
     bindPictureInteractions(view);
   } else view.setState(tab.state);
-  view.scrollDOM.scrollTo(tab.scrollLeft, tab.scrollTop);
+  cancelAnimationFrame(restoreFrame);
+  restoreFrame = 0;
+  if (tab.scrollSnapshot) {
+    view.dispatch({ effects: tab.scrollSnapshot });
+    restoreFrame = requestAnimationFrame(() => { restoreFrame = 0; });
+  } else view.scrollDOM.scrollTo(tab.scrollLeft, tab.scrollTop);
   drawTabs();
   status();
   view.focus();
